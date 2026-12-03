@@ -1,0 +1,33 @@
+workspace:
+  name: ""
+  repository_url: ""
+  commit: ""
+  primary_languages: []
+  frameworks: []
+  build_commands: []
+  test_commands: []
+  lint_commands: []
+  typecheck_commands: []
+  module_map: []
+okf:
+  enabled: false
+  location_or_connector: ""
+  snapshot_id: ""
+  knowledge_categories:
+    business: "missing"       # present | partial | missing | conflicted
+    flow: "missing"
+    rules: "missing"
+    architecture: "missing"
+    history: "missing"
+    code: "missing"
+security:
+  production_access: false
+  secrets_detected: false
+  customer_data_detected: false
+  network_policy: "deny_by_default"
+  execution_isolation: "disposable_worktree_or_container"
+benchmark:
+  release_id: ""
+  task_schema_version: "1.0.0"
+  evaluator_version: ""
+  status: "discovery"

@@ -1,0 +1,390 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.org/bac-bench/schemas/task.schema.json",
+  "title": "BAC-Bench Task",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "task_id",
+    "track",
+    "task_type",
+    "category",
+    "difficulty",
+    "status",
+    "question",
+    "repository",
+    "knowledge",
+    "gold_answer",
+    "gold_evidence",
+    "acceptance_criteria",
+    "scoring",
+    "execution"
+  ],
+  "properties": {
+    "task_id": {
+      "type": "string",
+      "pattern": "^[A-Z0-9][A-Z0-9._-]+$"
+    },
+    "track": {
+      "enum": [
+        "GCB",
+        "WKB"
+      ]
+    },
+    "task_type": {
+      "type": "string",
+      "minLength": 1
+    },
+    "category": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "business",
+          "flow",
+          "rules",
+          "architecture",
+          "history",
+          "code",
+          "general_engineering"
+        ]
+      },
+      "uniqueItems": true
+    },
+    "difficulty": {
+      "enum": [
+        "L1",
+        "L2",
+        "L3",
+        "L4"
+      ]
+    },
+    "status": {
+      "enum": [
+        "candidate",
+        "needs_review",
+        "validated",
+        "official",
+        "deprecated"
+      ]
+    },
+    "question": {
+      "type": "string",
+      "minLength": 10
+    },
+    "repository": {
+      "type": "object",
+      "required": [
+        "commit"
+      ],
+      "properties": {
+        "url": {
+          "type": "string"
+        },
+        "commit": {
+          "type": "string",
+          "minLength": 7
+        },
+        "workspace_version": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "knowledge": {
+      "type": "object",
+      "required": [
+        "enabled",
+        "snapshot_id"
+      ],
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        },
+        "snapshot_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "knowledge_types": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "gold_answer": {
+      "type": "object",
+      "required": [
+        "expected_result",
+        "facts",
+        "truth_tier"
+      ],
+      "properties": {
+        "expected_result": {
+          "type": "string"
+        },
+        "facts": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "fact_id",
+              "statement",
+              "importance",
+              "verification_status"
+            ],
+            "properties": {
+              "fact_id": {
+                "type": "string"
+              },
+              "statement": {
+                "type": "string"
+              },
+              "importance": {
+                "enum": [
+                  "critical",
+                  "major",
+                  "minor"
+                ]
+              },
+              "verification_status": {
+                "enum": [
+                  "verified",
+                  "pending",
+                  "rejected"
+                ]
+              },
+              "evidence_refs": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "truth_tier": {
+          "enum": [
+            "T1",
+            "T2",
+            "T3"
+          ]
+        },
+        "reviewer": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "gold_evidence": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "source_type",
+          "source_id",
+          "location",
+          "content_hash"
+        ],
+        "properties": {
+          "source_type": {
+            "enum": [
+              "repository",
+              "okf",
+              "test",
+              "issue",
+              "pull_request",
+              "commit",
+              "api_contract",
+              "domain_approval",
+              "other"
+            ]
+          },
+          "source_id": {
+            "type": "string"
+          },
+          "location": {
+            "type": "string"
+          },
+          "content_hash": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "acceptance_criteria": {
+      "type": "object",
+      "required": [
+        "required_facts",
+        "forbidden_conclusions",
+        "test_ids"
+      ],
+      "properties": {
+        "required_facts": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "forbidden_conclusions": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "test_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "human_review_required": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false
+    },
+    "scoring": {
+      "type": "object",
+      "required": [
+        "dimensions"
+      ],
+      "properties": {
+        "dimensions": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "number",
+            "minimum": 0
+          }
+        },
+        "hard_gates": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "execution": {
+      "type": "object",
+      "required": [
+        "timeout_seconds",
+        "network_access",
+        "isolation"
+      ],
+      "properties": {
+        "timeout_seconds": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "max_tokens": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "network_access": {
+          "type": "boolean"
+        },
+        "isolation": {
+          "enum": [
+            "disposable_worktree",
+            "container",
+            "vm"
+          ]
+        },
+        "environment_image": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "code_change": {
+      "type": "object",
+      "properties": {
+        "baseline_tests": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "hidden_tests": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "regression_tests": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "patch_constraints": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "mutation_operators": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "provenance": {
+      "type": "object",
+      "description": "Required for imported/upstream references; avoids losing source and license traceability.",
+      "properties": {
+        "kind": {
+          "enum": [
+            "BAC-native",
+            "upstream-reference",
+            "adapted-from-upstream"
+          ]
+        },
+        "upstream_name": {
+          "type": "string"
+        },
+        "upstream_url": {
+          "type": "string"
+        },
+        "upstream_release": {
+          "type": "string"
+        },
+        "upstream_revision": {
+          "type": "string"
+        },
+        "license": {
+          "type": "string"
+        },
+        "source_attribution": {
+          "type": "string"
+        },
+        "local_modifications": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "kind"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

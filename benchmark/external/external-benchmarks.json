@@ -1,0 +1,196 @@
+{
+  "schema_version": "1.0.0",
+  "manifest_id": "bac-bench-external-suites-2026-12",
+  "policy": {
+    "vendor_upstream_task_data": false,
+    "pin_all_releases": true,
+    "preserve_upstream_attribution": true,
+    "check_dataset_and_upstream_repository_licenses": true,
+    "do_not_merge_incomparable_scores": true,
+    "external_suite_results_are_separate_from_wkb_okf_delta": true
+  },
+  "suites": [
+    {
+      "id": "swe-bench-pro-v2",
+      "name": "SWE-bench Pro V2",
+      "track": "GCB",
+      "tier": "core",
+      "status": "recommended",
+      "purpose": "Long-horizon, real-repository issue resolution for coding agents.",
+      "upstream": {
+        "dataset": "ScaleAI/SWE-bench_Pro",
+        "dataset_url": "https://huggingface.co/datasets/ScaleAI/SWE-bench_Pro",
+        "dataset_revision": "2d52cb3df914a3fcf80c7f66738b3a88ae37fc50",
+        "config": "default",
+        "split": "test",
+        "release": "V2",
+        "release_date": "2026-09-22",
+        "task_count": 642,
+        "languages": [
+          "Go",
+          "Python",
+          "JavaScript",
+          "TypeScript"
+        ],
+        "hard_subset": {
+          "config": "hard",
+          "task_count": 51,
+          "use": "stress diagnostic only"
+        }
+      },
+      "runner": {
+        "name": "Harbor",
+        "harness_repository": "https://github.com/scaleapi/SWE-bench_Pro-os",
+        "protocol": "Use the upstream V2 locked protocol; disable agent network except the model endpoint; re-grade patches on a pristine image.",
+        "reference": "https://labs.scale.com/leaderboard/swe_bench_pro_public_v2"
+      },
+      "licensing": {
+        "harness": "MIT",
+        "task_content": "Derived from 11 upstream repositories; each source repository license applies.",
+        "redistribution": "Do not vendor task text, patches, tests, or repo snapshots by default. Fetch and run from the official source and retain attribution."
+      },
+      "bac_bench_mapping": [
+        "repository_issue_resolution",
+        "multi_step_engineering",
+        "patch_correctness",
+        "regression_safety"
+      ]
+    },
+    {
+      "id": "multi-swe-bench",
+      "name": "Multi-SWE-bench",
+      "track": "GCB",
+      "tier": "core_secondary",
+      "status": "recommended",
+      "purpose": "Multilingual issue resolution, especially where the target Workspace stack is not well covered by SWE-bench Pro V2.",
+      "upstream": {
+        "repository": "https://github.com/multi-swe-bench/multi-swe-bench",
+        "license": "Apache-2.0",
+        "full_release": "Official full benchmark",
+        "flash_dataset": "Multi-SWE-bench flash",
+        "flash_task_count": 300,
+        "mini_dataset": "Multi-SWE-bench mini",
+        "mini_task_count": 400,
+        "language_note": "Use the exact language inventory from the pinned dataset card/release; upstream README has had differing counts across full and mini releases."
+      },
+      "runner": {
+        "name": "Official Multi-SWE-bench evaluation implementation",
+        "protocol": "Pin the repository commit, dataset release, Docker image digests, and evaluator revision before running."
+      },
+      "licensing": {
+        "project_license": "Apache-2.0",
+        "redistribution": "Keep upstream attribution and inspect each source repository license before redistributing derived code or task artifacts."
+      },
+      "bac_bench_mapping": [
+        "multilingual_issue_resolution",
+        "repository_debugging",
+        "cross_file_changes"
+      ]
+    },
+    {
+      "id": "terminal-bench-4.1.0",
+      "name": "Terminal-Bench 4.1.0",
+      "track": "GCB",
+      "tier": "optional_diagnostic",
+      "status": "optional_with_quality_gate",
+      "purpose": "Terminal-agent capabilities including tool use, system operations, debugging, and end-to-end tasks beyond code patching.",
+      "upstream": {
+        "dataset": "harborframework/terminal-bench",
+        "dataset_url": "https://huggingface.co/datasets/harborframework/terminal-bench",
+        "release": "4.1.0",
+        "source_tag": "v4.1.0",
+        "task_count": 66,
+        "license": "Apache-2.0"
+      },
+      "runner": {
+        "name": "Harbor",
+        "harness_repository": "https://github.com/harbor-framework/terminal-bench",
+        "example": "harbor run -d terminal-bench/terminal-bench@4.1.0 -a <agent> -m <model>",
+        "protocol": "Pin dataset release and Harbor version; retain trial-level logs and resource settings."
+      },
+      "licensing": {
+        "dataset_license": "Apache-2.0",
+        "redistribution": "Retain LICENSE and upstream notices when redistributing."
+      },
+      "quality_gate": {
+        "required_before_headline_use": true,
+        "reason": "An external review of 4.0.0 reported scoring defects in 30 of 66 tasks. This does not establish the defect rate of 4.1.0; audit the new release and changed tasks before treating the score as a headline metric.",
+        "audit_reference": "https://epoch.ai/benchmarks/terminal-bench-4/review"
+      },
+      "bac_bench_mapping": [
+        "terminal_tool_use",
+        "environment_management",
+        "agent_execution"
+      ]
+    },
+    {
+      "id": "livecodebench",
+      "name": "LiveCodeBench",
+      "track": "GCB",
+      "tier": "optional_diagnostic",
+      "status": "optional",
+      "purpose": "Algorithmic code generation, code execution, self-repair, and test-output prediction; not a substitute for repository-level agent evaluation.",
+      "upstream": {
+        "repository": "https://github.com/LiveCodeBench/LiveCodeBench",
+        "release_strategy": "Use a named release (not release_latest) for reproducibility.",
+        "license": "MIT"
+      },
+      "runner": {
+        "name": "Official lcb_runner",
+        "protocol": "Pin release, scenario, checker version, timeout, and evaluation settings."
+      },
+      "licensing": {
+        "project_license": "MIT",
+        "redistribution": "Retain license and benchmark citation."
+      },
+      "bac_bench_mapping": [
+        "algorithmic_code_generation",
+        "code_execution",
+        "self_repair"
+      ]
+    },
+    {
+      "id": "crosscodeeval",
+      "name": "CrossCodeEval",
+      "track": "GCB",
+      "tier": "optional_diagnostic",
+      "status": "optional",
+      "purpose": "Cross-file context retrieval and code completion. Measures code-context use, not full autonomous software engineering.",
+      "upstream": {
+        "repository": "https://github.com/amazon-science/cceval",
+        "project_page": "https://crosscodeeval.github.io/",
+        "languages": [
+          "Python",
+          "Java",
+          "TypeScript",
+          "C#"
+        ],
+        "license_note": "Check the repository and each underlying dataset/source license at the pinned revision before reuse."
+      },
+      "runner": {
+        "name": "Upstream evaluation scripts",
+        "protocol": "Pin code, data snapshot, retrieval configuration, and completion metrics."
+      },
+      "licensing": {
+        "redistribution": "Do not assume all underlying repository data share one license; follow per-source terms."
+      },
+      "bac_bench_mapping": [
+        "cross_file_context_retrieval",
+        "repository_context_completion"
+      ]
+    }
+  ],
+  "excluded_or_deprecated": [
+    {
+      "id": "swe-bench-verified",
+      "status": "not_for_headline_reporting",
+      "reason": "OpenAI's February 2026 review reported benchmark contamination and substantial test-quality problems in its audit and recommended SWE-bench Pro instead.",
+      "reference": "https://openai.com/zh-Hans-CN/index/why-we-no-longer-evaluate-swe-bench-verified/"
+    },
+    {
+      "id": "bigcodebench",
+      "status": "not_preferred",
+      "reason": "The GitHub repository is archived as of July 20, 2026; use only for historical comparison when required."
+    }
+  ]
+}

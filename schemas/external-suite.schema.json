@@ -1,0 +1,76 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "BAC-Bench External Benchmark Registry",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "manifest_id",
+    "policy",
+    "suites"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "string"
+    },
+    "manifest_id": {
+      "type": "string"
+    },
+    "policy": {
+      "type": "object"
+    },
+    "suites": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "track",
+          "tier",
+          "status",
+          "purpose",
+          "upstream",
+          "runner"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "track": {
+            "enum": [
+              "GCB"
+            ]
+          },
+          "tier": {
+            "enum": [
+              "core",
+              "core_secondary",
+              "optional_diagnostic"
+            ]
+          },
+          "status": {
+            "type": "string"
+          },
+          "purpose": {
+            "type": "string"
+          },
+          "upstream": {
+            "type": "object"
+          },
+          "runner": {
+            "type": "object"
+          },
+          "licensing": {
+            "type": "object"
+          }
+        }
+      }
+    },
+    "excluded_or_deprecated": {
+      "type": "array"
+    }
+  }
+}

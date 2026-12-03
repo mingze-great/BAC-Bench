@@ -1,0 +1,194 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "BAC-Bench Workspace Profile",
+  "type": "object",
+  "required": [
+    "workspace",
+    "okf",
+    "security",
+    "benchmark"
+  ],
+  "properties": {
+    "workspace": {
+      "type": "object",
+      "required": [
+        "name",
+        "commit"
+      ],
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "repository_url": {
+          "type": "string"
+        },
+        "commit": {
+          "type": "string"
+        },
+        "primary_languages": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "frameworks": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "build_commands": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "test_commands": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "lint_commands": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "typecheck_commands": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "module_map": {
+          "type": "array"
+        }
+      }
+    },
+    "okf": {
+      "type": "object",
+      "required": [
+        "enabled",
+        "knowledge_categories"
+      ],
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        },
+        "location_or_connector": {
+          "type": "string"
+        },
+        "snapshot_id": {
+          "type": "string"
+        },
+        "knowledge_categories": {
+          "type": "object",
+          "properties": {
+            "business": {
+              "enum": [
+                "present",
+                "partial",
+                "missing",
+                "conflicted"
+              ]
+            },
+            "flow": {
+              "enum": [
+                "present",
+                "partial",
+                "missing",
+                "conflicted"
+              ]
+            },
+            "rules": {
+              "enum": [
+                "present",
+                "partial",
+                "missing",
+                "conflicted"
+              ]
+            },
+            "architecture": {
+              "enum": [
+                "present",
+                "partial",
+                "missing",
+                "conflicted"
+              ]
+            },
+            "history": {
+              "enum": [
+                "present",
+                "partial",
+                "missing",
+                "conflicted"
+              ]
+            },
+            "code": {
+              "enum": [
+                "present",
+                "partial",
+                "missing",
+                "conflicted"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "security": {
+      "type": "object",
+      "required": [
+        "production_access",
+        "network_policy",
+        "execution_isolation"
+      ],
+      "properties": {
+        "production_access": {
+          "type": "boolean"
+        },
+        "secrets_detected": {
+          "type": "boolean"
+        },
+        "customer_data_detected": {
+          "type": "boolean"
+        },
+        "network_policy": {
+          "type": "string"
+        },
+        "execution_isolation": {
+          "type": "string"
+        }
+      }
+    },
+    "benchmark": {
+      "type": "object",
+      "required": [
+        "release_id",
+        "task_schema_version",
+        "status"
+      ],
+      "properties": {
+        "release_id": {
+          "type": "string"
+        },
+        "task_schema_version": {
+          "type": "string"
+        },
+        "evaluator_version": {
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "discovery",
+            "construction",
+            "review",
+            "validated",
+            "released"
+          ]
+        }
+      }
+    }
+  }
+}
