@@ -2,6 +2,8 @@
 
 **Business-Aware Coding Agent Benchmark**  
 A reproducible framework and agent skill for measuring general coding-agent ability and the incremental value of Workspace/OKF business knowledge.
+<img width="1536" height="1024" alt="image" src="https://github.com/user-attachments/assets/4da1912b-49b4-4af9-a39c-d617b7b70be4" />
+
 
 ## Core design
 
