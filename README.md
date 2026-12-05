@@ -3,7 +3,7 @@
 **Business-Aware Coding Agent Benchmark**  
 A reproducible framework and agent skill for measuring general coding-agent ability and the incremental value of Workspace/OKF business knowledge.
 
-![BAC-Bench overview showing the GCB and WKB tracks, their execution and evaluation layer, and separate scoring dimensions](docs/assets/overview.png)
+<img width="1536" height="1024" alt="BAC-Bench architecture" src="https://github.com/user-attachments/assets/4da1912b-49b4-4af9-a39c-d617b7b70be4" />
 
 ## Core design
 
@@ -38,6 +38,13 @@ Build tasks against the actual Workspace and its OKF:
 - Code
 
 Task families include business QA, process/state reasoning, rule inference, architecture/impact analysis, historical knowledge reuse, code localization, project-specific conventions, controlled bug fixing, and bounded feature changes.
+
+<details>
+<summary>GCB and WKB evaluation overview</summary>
+
+![BAC-Bench overview showing the GCB and WKB tracks, their execution and evaluation layer, and separate scoring dimensions](docs/assets/overview.png)
+
+</details>
 
 ## Primary research question
 
