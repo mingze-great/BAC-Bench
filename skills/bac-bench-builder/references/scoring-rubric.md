@@ -1,8 +1,14 @@
 # Scoring Rubric
 
+![GES, KIS, BES, and EES reported separately, with paired OKF effects shown for knowledge, engineering delivery, and execution cost](../../../docs/assets/scoring-framework.png)
+
 ## 1. Separate capability from efficiency
 
+Report GES, KIS, BES, and EES independently. Compare the paired OKF effect on WKB KIS, BES, and each applicable EES metric. Keep GCB suite results as an independent baseline.
+
 ### GES — General Engineering Score
+Report each GCB suite using its native score and protocol. The following dimensions can guide coverage analysis and BAC-native task design.
+
 Suggested dimensions:
 - task completion/correctness;
 - tests and regression;
@@ -26,10 +32,10 @@ Suggested weights:
 - tests and regression: 20%;
 - architecture and code conventions: 10%.
 
-### EES — Efficiency statistics
-Report latency, tokens, tool calls, retries, cost, and completion rate separately.
+### EES — Execution Efficiency Statistics
+Report elapsed time, tokens, tool calls, retries, and cost in their original units. Include completion rates alongside these statistics so that incomplete runs can be interpreted.
 
-Weights are starting defaults, not universal truths. Freeze them before the experiment and publish sensitivity analysis if weights change.
+The suggested weights apply within KIS or BES. Freeze them before the experiment and publish sensitivity analysis if they change.
 
 ## 2. Task-level scoring
 
@@ -57,6 +63,6 @@ Do not let categories with more tasks dominate the macro score.
 
 ## 4. Statistical comparison
 
-Use paired task-level C-B differences. Report mean difference, standard deviation, confidence interval (bootstrap recommended), and task-level win/tie/loss counts. Keep task and run identifiers to support reproduction.
+Use paired task-level `B - A` differences for the primary OKF estimate and `B - C` for each category ablation. Report mean difference, standard deviation, confidence interval (bootstrap recommended), and task-level win/tie/loss counts. Keep task and run identifiers to support reproduction.
 
-Never report relative percentage gain when the baseline is zero without explaining that the ratio is undefined.
+Use relative percentage gain only when the A baseline is non-zero and the ratio is meaningful. Report the absolute paired difference in all cases.

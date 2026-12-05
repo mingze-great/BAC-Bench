@@ -2,11 +2,11 @@
 
 ## Conditions
 
-- A / Base: model without Workspace or OKF; diagnostic only.
-- B / Code-only: fixed Workspace commit, no OKF.
-- C / Code+OKF: same Workspace commit plus frozen OKF snapshot.
+- A — Code-only. Fixed Workspace commit with OKF access disabled.
+- B — Code + OKF. Same Workspace commit with the full frozen OKF snapshot.
+- C — Code + Partial OKF. Same Workspace commit with one category removed from the frozen snapshot per variant.
 
-Primary comparison: paired C versus B on the same tasks.
+Use task-level paired `B - A` as the primary contrast. Report GCB as an independent baseline. See the [methodology](../../../docs/methodology.md) for the analysis and reporting procedure.
 
 ## Controlled variables
 
@@ -21,16 +21,16 @@ Run at least 3 independent repetitions per task and condition for an initial for
 ## Metrics
 
 - task-level and aggregate correctness;
-- GES/KIS/BES;
+- GES by GCB suite and KIS/BES for WKB;
 - OKF retrieval success, understanding, and application;
 - hidden test pass rate;
 - mutation score;
-- latency, token use, cost, retries, tool calls;
+- EES (Execution Efficiency Statistics), including latency, token use, cost, retries, and tool calls;
 - failure category and safety violations.
 
 ## Ablation
 
-Where feasible, compare full OKF with controlled removal of one knowledge category at a time. Keep all other inputs fixed. Never modify the production knowledge base; use immutable experimental snapshots.
+For a category ablation study, compare B with six C variants that remove Business, Flow, Rules, Architecture, History, or Code. Use the same task IDs and report paired `B - C` for each variant. Pin each variant's snapshot and retrieval index, record the removed items, and keep all other inputs fixed. Use immutable experimental snapshots and keep the production knowledge base read-only.
 
 ## Counterfactual knowledge
 

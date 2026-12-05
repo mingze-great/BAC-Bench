@@ -25,7 +25,7 @@ The primary scientific question is whether access to OKF improves outcomes over 
 5. Never modify the user's primary working tree, production environment, production database, or live OKF during benchmark construction or execution.
 6. Run code-change tasks in disposable worktrees or isolated containers with sanitized data and restricted credentials/network.
 7. Keep candidate tasks, human-review-pending tasks, and official tasks in separate states.
-8. Every official task must have a stable repository commit, knowledge snapshot, evidence references, scoring rubric, and acceptance criteria.
+8. Every official task must have a stable repository commit, knowledge snapshot, verified T1/T2 evidence, scoring rubric, and acceptance criteria.
 9. Report failures and uncertainty. Do not silently discard hard tasks or inflate scores.
 10. Keep efficiency metrics separate from capability scores.
 
@@ -42,11 +42,11 @@ Default policy:
 5. Do not use SWE-bench Verified as a headline score; retain it only for historical comparison with caveats.
 6. Do not vendor upstream task corpora by default. Fetch official pinned releases at run time, preserve attribution, and obey upstream/source-project licenses.
 7. Record exact dataset release, revision/commit, harness version, evaluator version, container/image digest, model, agent configuration, and run count.
-8. Never combine scores from different suites into a single GCB number unless a pre-registered, construct-valid weighting scheme is published. Default reporting is suite-by-suite.
+8. Report GCB results suite by suite in their native metrics. Keep GCB separate from the WKB OKF comparisons.
 
 Only create BAC-native GCB tasks if the suite coverage matrix identifies a real gap. Label those tasks `BAC-native`, keep them separate from upstream scores, and apply the same truth/oracle gates as WKB.
 
-The external benchmark runner may not yet exist in this repository. If it does not, document the exact upstream commands and environment needed; do not claim a suite was executed or integrated merely because its registry entry exists.
+The BAC-Bench runner, evaluator, and execution adapters are planned in v0.3.0. For external suites, document the exact upstream commands, versions, and environment. Record execution only when trial artifacts are available.
 
 ## Workflow
 
@@ -111,7 +111,7 @@ Create atomic expected facts, not only free-form prose. Every fact must link to 
 Evidence priority:
 - T1: domain-owner-approved business rules, workflows, contracts, and expected behavior;
 - T2: independently validated tests, contracts, implementation behavior, or accepted historical artifacts;
-- T3: LLM inference or undocumented assumptions (candidate only; never sufficient for official truth).
+- T3: LLM inference or undocumented assumptions. Keep these in the candidate set until independent verification establishes T1 or T2.
 
 When T1/T2 sources conflict, mark the task `needs_review`. Do not choose whichever source is easier.
 
@@ -160,11 +160,11 @@ Never update a frozen release in place. Create a new release and document change
 ### P6 — Run experiments and analyze
 
 Required conditions:
-- A/Base: no Workspace and no OKF (diagnostic only).
-- B/Code-only: same Workspace commit, no OKF.
-- C/Code+OKF: same Workspace commit plus frozen OKF snapshot.
+- A — Code-only. Pinned Workspace commit with OKF access disabled.
+- B — Code + OKF. Same Workspace commit with the full frozen OKF snapshot.
+- C — Code + Partial OKF. Same Workspace commit with one of Business, Flow, Rules, Architecture, History, or Code removed from the frozen snapshot per variant.
 
-B vs C is the primary paired comparison. Hold constant model, agent version, system prompt, tools except OKF access, inference setting, budget, task input, commit, environment, and evaluator.
+Use paired `B - A` as the primary WKB comparison and paired `B - C` for each category ablation. Match model and agent versions, system and task prompts, other tool permissions, reasoning settings, execution budgets, task inputs, Workspace commit, environment, and evaluator revision. See the [experiment protocol](references/experiment-protocol.md).
 
 Run at least 3 repetitions per task and condition for an initial formal comparison. Report per-task paired differences, mean, standard deviation, confidence intervals, pass rates, cost, latency, and failure categories. Do not use only aggregate averages.
 
@@ -174,9 +174,9 @@ Produce:
 - benchmark coverage and task inventory;
 - task quality gate results;
 - gold evidence and manual-review status;
-- GCB, KIS, BES, and efficiency results;
-- B/C paired analysis;
-- knowledge ablation results where available;
+- GCB suite results for GES (General Engineering Score);
+- WKB KIS (Knowledge Intelligence Score), BES (Business Engineering Score), and EES (Execution Efficiency Statistics) reported separately;
+- paired WKB `B - A` comparisons and `B - C` ablation results where available;
 - mutation score and oracle limitations;
 - failures, uncertainty, and known threats to validity;
 - release manifest and reproduction steps.

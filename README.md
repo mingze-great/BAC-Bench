@@ -2,8 +2,8 @@
 
 **Business-Aware Coding Agent Benchmark**  
 A reproducible framework and agent skill for measuring general coding-agent ability and the incremental value of Workspace/OKF business knowledge.
-<img width="1536" height="1024" alt="image" src="https://github.com/user-attachments/assets/4da1912b-49b4-4af9-a39c-d617b7b70be4" />
 
+![BAC-Bench overview showing the GCB and WKB tracks, their execution and evaluation layer, and separate scoring dimensions](docs/assets/overview.png)
 
 ## Core design
 
@@ -37,16 +37,19 @@ Build tasks against the actual Workspace and its OKF:
 - History
 - Code
 
-Task families include business QA, process/state reasoning, rule inference, architecture/impact analysis, historical knowledge reuse, project-specific conventions, controlled bug fixing, and bounded feature changes.
+Task families include business QA, process/state reasoning, rule inference, architecture/impact analysis, historical knowledge reuse, code localization, project-specific conventions, controlled bug fixing, and bounded feature changes.
 
 ## Primary research question
 
 Does access to OKF improve the agent's performance over the same code-only Workspace?
 
-- B: Code-only
-- C: Code + OKF
+- **A — Code-only.** Fixed Workspace commit with OKF access disabled.
+- **B — Code + OKF.** Same Workspace commit with access to the full frozen OKF snapshot.
+- **C — Code + Partial OKF.** Same Workspace commit with one of the six knowledge categories removed from the snapshot per variant.
 
-The primary estimate is paired `C - B` on identical WKB tasks. GCB is an independent baseline of general agent ability; it is not part of the OKF delta.
+The primary estimate is the task-level paired difference `B - A`. Each ablation measures `B - C` for one knowledge category. Match the agent and model versions, task, Workspace commit, prompts, execution budgets, and other tool permissions across conditions. See the [experiment methodology](docs/methodology.md).
+
+GCB provides the general engineering baseline. Reports present GES (General Engineering Score) by suite, WKB KIS (Knowledge Intelligence Score) and BES (Business Engineering Score), and EES (Execution Efficiency Statistics) separately. See the [scoring rubric](skills/bac-bench-builder/references/scoring-rubric.md).
 
 ## Repository contents
 
@@ -55,7 +58,7 @@ The primary estimate is paired `C - B` on identical WKB tasks. GCB is an indepen
 - `benchmark/external/`: pinned external benchmark registry; upstream data are not vendored by default.
 - `benchmark/gcb/`: BAC-native GCB gap tasks, only when a documented gap exists.
 - `benchmark/wkb/`: generated Workspace-specific tasks.
-- `evaluator/`: local task validator, isolated runner, scorer, reporter.
+- `evaluator/` and `scripts/`: placeholders for the planned evaluator, runner, and supporting scripts.
 - `docs/`: methodology, suite reuse, security, and reproducibility.
 - `examples/`: safe synthetic examples.
 
@@ -66,8 +69,8 @@ The primary estimate is paired `C - B` on identical WKB tasks. GCB is an indepen
 3. Ask the agent to construct a BAC-Bench MVP.
 4. Review `MANUAL_REVIEW.md`; approve all business truth requiring owner confirmation.
 5. Run external GCB suites using their upstream pinned harnesses.
-6. Validate WKB tasks with the BAC-Bench schemas and isolated test runners.
-7. Freeze the release and execute paired Code-only vs Code+OKF experiments.
+6. Validate WKB tasks with the BAC-Bench schemas and an independently provisioned isolated test runner.
+7. Freeze the release and execute paired A/B experiments. Add the six C variants for a category ablation study.
 
 ## MVP
 
@@ -86,4 +89,4 @@ The primary estimate is paired `C - B` on identical WKB tasks. GCB is an indepen
 
 ## Status
 
-The repository contains methodology, Skill, schemas, and suite registry. The complete execution/evaluation adapters are a staged implementation task and must be validated against synthetic fixtures before production use.
+v0.3.0 ships the methodology, Builder Skill, schemas, suite registry, and architecture diagrams. The BAC-Bench evaluator, experiment runner, and execution adapters are planned. Validate any future implementation against synthetic fixtures before production use.

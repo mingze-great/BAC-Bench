@@ -1,6 +1,6 @@
 # External Benchmark Reuse Policy
 
-**Current selection review: 2026-12-03.** External datasets and harnesses evolve. Re-check upstream release, license, status, and known issues before every formal release.
+**Current selection review (2026-12-05).** External datasets and harnesses evolve. Re-check upstream release, license, status, and known issues before every formal release. The [suite registry](../benchmark/external/external-benchmarks.json) records source coordinates. The BAC-Bench execution adapters are planned in v0.3.0. Use each upstream harness for execution.
 
 ## Decision
 
@@ -26,70 +26,69 @@ It does **not** copy all upstream datasets into this repository by default.
 
 ### 1. SWE-bench Pro V2 — core
 
-- Dataset: `ScaleAI/SWE-bench_Pro`, `default` config, `test` split.
-- Release: V2, dated 2026-09-22; 642 tasks.
+- Dataset: `ScaleAI/SWE-bench_Pro`, `default` config, `test` split, revision `2d52cb3df914a3fcf80c7f66738b3a88ae37fc50`.
+- Release: V2 (`v2.0.0` in the dataset card, 2026-09-22), 642 public tasks.
 - Published language mix: Go, Python, JavaScript, TypeScript.
 - Optional `hard` config: 51 tasks; use as a stress-test subset, not a representative replacement for the full set.
 - Harness/protocol: official `scaleapi/SWE-bench_Pro-os` V2 task directories in Harbor format.
 - The dataset card states that the harness/tooling is MIT, while task content is derived from 11 upstream repositories and remains subject to each upstream repository's license.
-- Follow the V2 protocol: use a sanitized task image, restrict the agent's network to the model endpoint, run tests in a pristine image, and preserve per-task grading artifacts.
+- Follow the locked V2 protocol. Use the sanitized Linux/amd64 task image, restrict agent network access to the model endpoint, and apply the upstream 50-minute task budget. Re-grade the captured patch in a pristine image with the unchanged verifier and report that score alongside original trial results.
 
 Official sources:
-- Dataset: https://huggingface.co/datasets/ScaleAI/SWE-bench_Pro
-- Harness: https://github.com/scaleapi/SWE-bench_Pro-os
-- Release notes / leaderboard: https://labs.scale.com/leaderboard/swe_bench_pro_public_v2
+- [Pinned dataset card](https://huggingface.co/datasets/ScaleAI/SWE-bench_Pro/blob/2d52cb3df914a3fcf80c7f66738b3a88ae37fc50/README.md)
+- [Pinned V2 harness and locked protocol](https://github.com/scaleapi/SWE-bench_Pro-os/blob/66f92766bba642462d4bbe5479e83f91f9211862/v2/README.md)
+- [V2 leaderboard](https://labs.scale.com/leaderboard/swe_bench_pro_public_v2)
 
 ### 2. Multi-SWE-bench — multilingual core secondary
 
-- Repository: https://github.com/multi-swe-bench/multi-swe-bench
-- Project license: Apache-2.0.
-- Available editions include the full benchmark, Flash (300 tasks), and Mini (400 tasks).
+- Official editions include the [full benchmark](https://huggingface.co/datasets/ByteDance-Seed/Multi-SWE-bench), [Flash](https://huggingface.co/datasets/ByteDance-Seed/Multi-SWE-bench-flash) (300 tasks), and [Mini](https://huggingface.co/datasets/ByteDance-Seed/Multi-SWE-bench_mini) (400 tasks).
+- The full dataset card describes 1,632 tasks across seven languages. The NeurIPS paper reports 2,132 across eight by including 500 Python tasks from SWE-bench Verified. Record the exact dataset revision, task list and language inventory used in a run. [Dataset card](https://huggingface.co/datasets/ByteDance-Seed/Multi-SWE-bench) · [NeurIPS paper](https://openreview.net/attachment?id=MhBZzkz4h9&name=pdf)
+- The harness is Apache-2.0. The data cards describe CC0 for ByteDance-owned rights and require compliance with each source repository's license. [Official harness](https://github.com/multi-swe-bench/multi-swe-bench)
 - Choose the edition based on the target languages, runtime budget, and whether a fast smoke test or fuller comparison is required.
-- Pin repository commit, dataset revision, Docker images, and evaluator code. Do not compare scores from different editions as though they were the same test set.
+- Run the official Docker-backed evaluator with `python -m multi_swe_bench.harness.run_evaluation --config <config.json>`. Supply agent patches and the selected task list. Pin the harness commit, dataset revision and image digests, then report resolved rate with the evaluator artifacts. Compare runs on the same edition and task list.
 - Check upstream source repository licensing before redistributing task code or patches.
 
 ### 3. Terminal-Bench 4.1.0 — optional diagnostic
 
-- Dataset: `harborframework/terminal-bench@v4.1.0`.
+- Release: upstream tag `v4.1.0`. The Hugging Face mirror is `harborframework/terminal-bench@v4.1.0`.
 - Run through Harbor, for example:
   `harbor run -d terminal-bench/terminal-bench@4.1.0 -a <agent> -m <model>`
-- The published mirror identifies the 4.1.0 release, 66 tasks, and Apache-2.0 license.
+- The full suite has 66 tasks and uses Apache-2.0. Use a GPU-capable backend for the full suite, or label the official 63-task CPU-only variant separately. Pin the Harbor version, resource settings, attempt count, and verifier revision. Preserve trial-level rewards and logs.
 - A third-party review of Terminal-Bench 4.0.0 reported scoring defects in 30/66 tasks. That finding must not be automatically attributed to 4.1.0; it is a reason to inspect the new release and validate changed tasks before headline reporting.
 - Keep terminal/system-operation results separate from repository patch-resolution results.
 
-Official sources:
-- Source repository: https://github.com/harbor-framework/terminal-bench
-- Pinned dataset instructions: https://huggingface.co/datasets/harborframework/terminal-bench
-- Independent review: https://epoch.ai/benchmarks/terminal-bench-4/review
+Sources:
+- [Official v4.1.0 release](https://github.com/harbor-framework/terminal-bench/releases/tag/v4.1.0)
+- [Official Harbor run instructions](https://www.tbench.ai/run)
+- [Dataset mirror and pinned instructions](https://huggingface.co/datasets/harborframework/terminal-bench)
+- [Epoch AI's original review of v4.0.0](https://epoch.ai/benchmarks/terminal-bench-4/review)
 
 ### 4. LiveCodeBench — optional code foundation diagnostic
 
-- Repository: https://github.com/LiveCodeBench/LiveCodeBench
 - Covers code generation, execution, self-repair, and test-output prediction.
-- Select a named release rather than `release_latest`; pin scenario, checker, timeout, and settings.
-- Use it to report algorithmic/code-generation ability, not as a replacement for repo-level agent tasks.
+- For the code-generation diagnostic, select upstream `release_v6` (1,055 problems from May 2023 through April 2025). Pin the harness commit, dataset revision, scenario, checker, timeout, sampling settings, and whether the Lite or full test corpus was used.
+- Run the official harness with `python -m lcb_runner.runner.main --model <model> --scenario codegeneration --evaluate --release_version release_v6`. Report the applicable pass@k result and task window as code-foundation metrics. [Runner and releases](https://github.com/LiveCodeBench/LiveCodeBench#running-livecodebench)
+- The harness is MIT. The Lite data card uses the generic `cc` label without identifying a specific Creative Commons variant. Check the pinned data card and original problem sources before redistribution. [Harness license](https://github.com/LiveCodeBench/LiveCodeBench/blob/main/LICENSE) · [Lite data card](https://huggingface.co/datasets/livecodebench/code_generation_lite)
 
 ### 5. CrossCodeEval — optional repository-context diagnostic
 
-- Project page: https://crosscodeeval.github.io/
-- Repository/data: https://github.com/amazon-science/cceval
-- Measures cross-file context-dependent completion and can be used to probe retrieval/context use.
-- It is not a full autonomous coding-agent issue-resolution benchmark.
-- Audit underlying source-repository and dataset licenses before redistributing data.
+- The NeurIPS 2023 benchmark covers cross-file completion in Python, Java, TypeScript, and C#. Use the official code and bundled data at a Git commit because upstream publishes no version tag. The reviewed code and data snapshot is `40c68d2b7ca2a8eae95d901ac80e6a540a84a53d`. Record the data archive hash for formal runs. [Upstream code and data](https://github.com/amazon-science/cceval/tree/40c68d2b7ca2a8eae95d901ac80e6a540a84a53d)
+- Use upstream generation and metric scripts. Pin the language, retriever, prompt settings, and context mode. Report code exact match and edit similarity, plus identifier exact match and F1. Label retrieval with reference as an upper-bound diagnostic. [Official evaluation protocol](https://github.com/amazon-science/cceval#evaluation-on-crosscodeeval) · [Project page](https://crosscodeeval.github.io/)
+- The project is Apache-2.0. Audit any underlying source terms before redistributing code or data. [Project license](https://github.com/amazon-science/cceval/blob/40c68d2b7ca2a8eae95d901ac80e6a540a84a53d/LICENSE) · [Third-party notices](https://github.com/amazon-science/cceval/blob/40c68d2b7ca2a8eae95d901ac80e6a540a84a53d/THIRD_PARTY_LICENSES)
 
 ## Deprecated or non-preferred
 
 ### SWE-bench Verified
 
-Do not use as the primary headline benchmark. OpenAI's February 23, 2026 review reported contamination and significant test issues in its audit, and recommended SWE-bench Pro. It may be retained for historical trend comparisons with an explicit caveat.
+Use for historical trend comparisons with an explicit caveat. OpenAI's February 23, 2026 review reported contamination and significant test issues in its audit and recommended SWE-bench Pro. [OpenAI review](https://openai.com/index/why-we-no-longer-evaluate-swe-bench-verified/)
 
 ### BigCodeBench
 
-The project repository was archived on July 20, 2026. Do not make it a primary maintained benchmark. It can be included only for historical or model-generation comparisons when necessary.
+The project repository was archived on July 20, 2026. Include it only for historical or model-generation comparisons when necessary. [Archived project](https://github.com/bigcode-project/bigcodebench)
 
-## How BAC-Bench should combine them
+## Reporting
 
-Do not calculate one blended GCB score from incomparable suites. Publish a dashboard with independent rows:
+Publish independent GES rows for GCB suites and keep them separate from WKB metrics:
 - `GCB-SWE-Pro-V2`
 - `GCB-Multi-SWE`
 - `GCB-Terminal`
@@ -97,6 +96,7 @@ Do not calculate one blended GCB score from incomparable suites. Publish a dashb
 - `GCB-CrossFileContext` (optional)
 - `WKB-KIS`
 - `WKB-BES`
+- `WKB-EES` (execution efficiency and cost in original units)
 
 Use the same agent/model configuration when comparing systems within a suite. For external public benchmark reproducibility, follow that benchmark's official protocol; do not silently modify its prompts, tests, or runtime constraints.
 
